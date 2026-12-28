@@ -149,7 +149,7 @@ public class TestsOtzovik {
     public void completeReviewTest() throws IOException {
         openGardenForm();
 
-        String title = "Тестовый отзыв о ботаническом саде";
+        String title = "Тестовый отзыв о ботаническом саде"; // заголовок
 
         String review = "Текст для проверки работы формы, привет от Алёны! Надо набрать 20 слов, поэтому добавлю ещё слов в этот небольшой текст";
 
@@ -166,9 +166,9 @@ public class TestsOtzovik {
 
         assertTrue(body.getDomProperty("value").contains(review), "Текст отзыва не был введён");
 
-        driver.findElement(By.name("content_pros")).sendKeys("Тестовое описание достоинств");
-        driver.findElement(By.name("content_cons")).sendKeys("Тестовое описание недостатков");
-        driver.findElement(By.cssSelector("label:has(input[name='recommend'][value='Y'])")).click();
+        driver.findElement(By.name("content_pros")).sendKeys("Тестовое описание достоинств"); // достоинства
+        driver.findElement(By.name("content_cons")).sendKeys("Тестовое описание недостатков"); // недостатки
+        driver.findElement(By.cssSelector("label:has(input[name='recommend'][value='Y'])")).click(); // рекомендую другу
 
         screenshot("completed_form");
 
