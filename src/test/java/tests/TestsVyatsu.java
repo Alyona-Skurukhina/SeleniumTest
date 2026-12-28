@@ -63,6 +63,28 @@ public class TestsVyatsu {
         throw error;
     };
 
+    String subscribe(String email, String name) throws IOException {
+        driver.get(URL);
+
+        wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//a[normalize-space(.)='Студенту']"))).click();
+
+        WebElement input = wait.until(ExpectedConditions.elementToBeClickable(By.id("email-input")));
+        input.sendKeys(email);
+
+        screenshot(name + "_input");
+
+        input.sendKeys(Keys.ENTER);
+
+        Alert alert = wait.until(ExpectedConditions.alertIsPresent());
+
+        String message = alert.getText().strip();
+        alert.accept();
+
+        System.out.println(message);
+
+        return message;
+    }
+
     @Test
     public void titleTest() throws IOException {
         driver.get(URL);
@@ -122,5 +144,27 @@ public class TestsVyatsu {
         assertFalse(results.isEmpty());
 
         System.out.println("Найдено результатов: " + results.size());
+    }
+
+    @Test
+    public void validEmailTest() throws IOException {
+        String email = "12345678@123.ru";
+
+        assertNotNull(email, "Укажите тестовый адрес электронной почты");
+
+        String message = subscribe(email, "valid_email");
+
+        assertTrue(
+                message.equals("Ваш адрес e-mail \"" + email
+                        + "\" успешно добавлен в список рассылки новостей")
+                        || message.equals("Указанный e-mail уже находится в базе данных")
+        );
+    }
+
+    @Test
+    public void invalidEmailTest() throws IOException {
+        String message = subscribe("12345678", "invalid_email");
+
+        assertEquals("Неправильно введен e-mail", message);
     }
 }
