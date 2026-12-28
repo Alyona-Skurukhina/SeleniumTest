@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -67,6 +68,25 @@ public class TestsCDS {
         wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("#id_MarshSelect option[value='" + route + "']")));
 
         new Select(driver.findElement(By.id("id_MarshSelect"))).selectByValue(route);
+    }
+
+    void prepareSchedule(String route, String stop, String date) {
+        driver.get(URL);
+
+        selectRoute(route);
+
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("#id_StopSelect option[value='" + stop + "']")));
+
+        new Select(driver.findElement(By.id("id_StopSelect"))).selectByValue(stop);
+
+        WebElement dateField = driver.findElement(By.id("selected_date"));
+
+        ((JavascriptExecutor) driver).executeScript("""
+        arguments[0].value = arguments[1];
+        arguments[0].dispatchEvent(new Event('change', {bubbles: true}));
+        """, dateField, date);
+
+        assertTrue(date.equals(dateField.getDomProperty("value")));
     }
 
     @Test
@@ -143,5 +163,54 @@ public class TestsCDS {
 
         System.out.println("Время ожидания: " + time);
         System.out.println("Номер автобуса: " + number);
+    }
+
+    @Test
+    public void favoritesTest() throws IOException, InterruptedException {
+        String[][] routes = {
+                {"1009", "165", "ул. Андрея Упита"},
+                {"1023", "648", "Школа №42"},
+                {"1046", "2279", "Районный суд"}
+        };
+
+        String date = LocalDate.now().plusDays(1).toString();
+
+        By favoriteLinks = By.cssSelector("#div_favorits a[href*='rasp.php']");
+
+        for (int i = 0; i < routes.length; i++) {
+            String route = routes[i][0];
+            String stop = routes[i][1];
+            String stopName = routes[i][2];
+
+            prepareSchedule(route, stop, date);
+            screenshot("schedule_parameters_" + route);
+
+            driver.findElement(By.id("id_buttonRaspis")).click();
+
+            wait.until(ExpectedConditions.urlContains("rasp.php"));
+
+            assertTrue(driver.findElement(By.tagName("body")).getText().contains(stopName));
+            screenshot("schedule_" + route);
+            prepareSchedule(route, stop, date);
+
+            wait.until(ExpectedConditions.elementToBeClickable(By.id("id_addRaspisToBookMarks_Btn"))).click();
+
+            Thread.sleep(1000);
+            wait.until(ExpectedConditions.numberOfElementsToBe(favoriteLinks, i + 1));
+
+            screenshot("favorite_" + route);
+        }
+
+        List<WebElement> favorites = driver.findElements(favoriteLinks);
+
+        assertTrue(favorites.size() == 3);
+
+        for (String[] item : routes) {
+            assertTrue(favorites.stream().anyMatch(link ->
+                    link.getAttribute("href").contains("MarshSelect=" + item[0])
+                            && link.getAttribute("href").contains("StopSelect=" + item[1])));
+        }
+
+        screenshot("favorites_result");
     }
 }
