@@ -56,3 +56,35 @@ def test_map(page: Page):
     screenshot(page, "bus_information")
 
     print(popup.inner_text())
+
+def test_prognoz(page: Page):
+        page.goto(URL)
+
+        select_route(page, "2046")
+
+        page.locator("#id_StopSelect").select_option(value="127")
+
+        screenshot(page, "prognoz_parameters")
+
+        page.locator("#id_buttonPrediction").click()
+
+        expect(page).to_have_url(re.compile(r"prediction\.php"))
+
+        row = page.locator("//tr[td[2][contains(normalize-space(.), 'мин.')]]").first
+
+        expect(row).to_be_visible()
+
+        cells = row.locator("td")
+
+        assert cells.count() >= 4
+
+        time = cells.nth(1).inner_text()
+        number = cells.nth(3).inner_text()
+
+        screenshot(page, "prognoz_result")
+
+        assert "мин." in time
+        assert number.strip()
+
+        print("Время ожидания:", time)
+        print("Гос. номер автобуса:", number)
