@@ -5,6 +5,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.TakesScreenshot;
+import org.openqa.selenium.OutputType;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.api.extension.TestExecutionExceptionHandler;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -19,10 +27,33 @@ public class TestsOtzovik {
         driver.manage().window().maximize();
     }
 
+    void screenshot(String name) throws IOException {
+        Path folder = Path.of("screenshots", "otzovik");
+        Files.createDirectories(folder);
+
+        byte[] image = ((TakesScreenshot) driver)
+                .getScreenshotAs(OutputType.BYTES);
+
+        Files.write(folder.resolve(name + ".png"), image);
+    }
+
+    @RegisterExtension
+    TestExecutionExceptionHandler errorHandler = (context, error) -> {
+        try {
+            screenshot(context.getRequiredTestMethod().getName() + "_error");
+        } catch (Exception e) {
+            error.addSuppressed(e);
+        }
+
+        throw error;
+    };
+
     @Test
-    public void titleTest() {
+    public void titleTest() throws IOException {
         driver.get(URL);
-        assertTrue(driver.getTitle().contains("Отзовик"));
+        screenshot("main_page");
+
+        assertTrue(driver.getTitle().contains("Неверный заголовок"));
     }
 
     @AfterEach
