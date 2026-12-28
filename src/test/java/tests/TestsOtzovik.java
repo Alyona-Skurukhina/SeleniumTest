@@ -100,6 +100,47 @@ public class TestsOtzovik {
         System.out.println("Количество отзывов: " + count);
     }
 
+    @Test
+    public void incompleteReviewTest() throws IOException {
+        driver.get(URL);
+
+        wait.until(ExpectedConditions.elementToBeClickable(
+                By.partialLinkText("Написать отзыв"))).click();
+
+        WebElement product = wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        By.id("tproduct")));
+
+        product.sendKeys("Ботанический сад Киров");
+
+        WebElement garden = wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        By.partialLinkText("Ботанический сад ВятГУ")));
+
+        screenshot("garden_search");
+        garden.click();
+
+        WebElement title = wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        By.id("content_title")));
+
+        title.sendKeys("Прогулка по ботаническому саду");
+
+        screenshot("incomplete_review");
+
+        wait.until(ExpectedConditions.elementToBeClickable(
+                By.id("previewbtn"))).click();
+
+        WebElement error = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.xpath("//div[contains(normalize-space(.), 'Обнаружены ошибки') and not(.//div[contains(normalize-space(.), 'Обнаружены ошибки')])]")));
+
+        screenshot("review_validation");
+
+        assertTrue(error.isDisplayed());
+        System.out.println(error.getText());
+    }
+
     @AfterEach
     public void quit() {
         driver.quit();
