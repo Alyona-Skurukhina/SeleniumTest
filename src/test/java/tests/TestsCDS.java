@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -107,5 +108,40 @@ public class TestsCDS {
         assertTrue(info.contains("Скорость"));
 
         System.out.println(info);
+    }
+
+    @Test
+    public void prognozTest() throws IOException {
+        driver.get(URL);
+        selectRoute("1046");
+
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("#id_StopSelect option[value='2279']")));
+
+        new Select(driver.findElement(By.id("id_StopSelect"))).selectByValue("2279");
+
+        screenshot("prognoz_parameters");
+
+        driver.findElement(By.id("id_buttonPrediction")).click();
+
+        wait.until(ExpectedConditions.urlContains("prediction.php"));
+
+        WebElement row = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.cssSelector("tr:has(td.minutes)")));
+
+        screenshot("prognoz_result");
+
+        List<WebElement> cells = row.findElements(By.tagName("td"));
+
+        assertTrue(cells.size() >= 4);
+
+        String time = cells.get(1).getText();
+        String number = cells.get(3).getText();
+
+        assertTrue(time.contains("мин."));
+        assertTrue(!number.isBlank());
+
+        System.out.println("Время ожидания: " + time);
+        System.out.println("Номер автобуса: " + number);
     }
 }
