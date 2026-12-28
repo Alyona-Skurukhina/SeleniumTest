@@ -69,7 +69,7 @@ public class TestsCDS {
     }
 
     @Test
-    public void mapTest() throws IOException {
+    public void mapTest() throws IOException, InterruptedException {
         driver.get(URL);
 
         selectRoute("1046");
@@ -97,6 +97,7 @@ public class TestsCDS {
         marker.click();
 
         WebElement popup = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".leaflet-popup-content")));
+        Thread.sleep(3000);
         screenshot("bus_information");
 
         String info = popup.getText();
