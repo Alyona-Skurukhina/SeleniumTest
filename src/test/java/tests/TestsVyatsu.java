@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -89,12 +90,37 @@ public class TestsVyatsu {
 
         standards.click();
 
-        wait.until(ExpectedConditions.titleContains(
-                "Образовательные стандарты и требования"));
+        wait.until(ExpectedConditions.titleContains("Образовательные стандарты и требования"));
 
         screenshot("education_standards");
 
         assertTrue(driver.findElement(By.tagName("body"))
                 .getText().contains("Федеральные государственные образовательные стандарты"));
+    }
+
+    @Test
+    public void searchTest() throws IOException {
+        driver.get(URL);
+
+        WebElement search = wait.until(ExpectedConditions.elementToBeClickable(By.name("query")));
+
+        search.sendKeys("отпуск");
+
+        screenshot("search_input");
+
+        search.sendKeys(Keys.ENTER);
+
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//h3[contains(., 'Результаты поиска')]")));
+
+        List<WebElement> results = wait.until(
+                ExpectedConditions.numberOfElementsToBeMoreThan(
+                        By.xpath("//h3[contains(., 'Результаты поиска')]/following-sibling::div//a"),
+                        0));
+
+        screenshot("search_results");
+
+        assertFalse(results.isEmpty());
+
+        System.out.println("Найдено результатов: " + results.size());
     }
 }
