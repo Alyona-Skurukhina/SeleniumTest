@@ -100,8 +100,7 @@ public class TestsOtzovik {
         System.out.println("Количество отзывов: " + count);
     }
 
-    @Test
-    public void incompleteReviewTest() throws IOException {
+    void openGardenForm() throws IOException {
         driver.get(URL);
 
         wait.until(ExpectedConditions.elementToBeClickable(
@@ -119,6 +118,11 @@ public class TestsOtzovik {
 
         screenshot("garden_search");
         garden.click();
+    }
+
+    @Test
+    public void incompleteReviewTest() throws IOException {
+        openGardenForm();
 
         WebElement title = wait.until(
                 ExpectedConditions.elementToBeClickable(
@@ -139,6 +143,45 @@ public class TestsOtzovik {
 
         assertTrue(error.isDisplayed());
         System.out.println(error.getText());
+    }
+
+    @Test
+    public void completeReviewTest() throws IOException {
+        openGardenForm();
+
+        String title = "Тестовый отзыв о ботаническом саде";
+
+        String review = "Текст для проверки работы формы, привет от Алёны! Надо набрать 20 слов, поэтому добавлю ещё слов в этот небольшой текст";
+
+        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector(".rating[data-name='rating0'] svg[data-value='5']"))).click();
+
+        driver.findElement(By.id("content_title")).sendKeys(title);
+
+        WebElement body = wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        By.cssSelector("#content_body_main .editor-content textarea.text_area_auto_height_ta")));
+
+        body.click();
+        body.sendKeys(review);
+
+        assertTrue(body.getDomProperty("value").contains(review), "Текст отзыва не был введён");
+
+        driver.findElement(By.name("content_pros")).sendKeys("Тестовое описание достоинств");
+        driver.findElement(By.name("content_cons")).sendKeys("Тестовое описание недостатков");
+        driver.findElement(By.cssSelector("label:has(input[name='recommend'][value='Y'])")).click();
+
+        screenshot("completed_form");
+
+        driver.findElement(By.id("previewbtn")).click();
+
+        WebElement preview = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.id("preview_review")));
+
+        screenshot("review_preview");
+
+        assertTrue(preview.getText().contains(title));
+        assertTrue(preview.getText().contains(review));
     }
 
     @AfterEach
